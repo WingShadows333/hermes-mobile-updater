@@ -29,8 +29,19 @@ and use `--pull` to get the verified files and install them yourself.
   library is present). With no Google Play Services in that Android user profile, nothing
   is delivered. A UnifiedPush-capable client (e.g. `Hy4ri/hermes-mobile`, Ares, Conduit) is
   the de-Googled path today. Upstream request: `NousResearch/hermes-agent#173591`.
-- **Play Billing / licensing** (in-app purchases, `com.android.vending.CHECK_LICENSE`).
-  Irrelevant for a self-hosted gateway.
+- **Play licensing (pairip).** The APK embeds Google's `com.pairip.licensecheck` and the
+  `com.android.vending.CHECK_LICENSE` permission, and what it does depends on the user
+  profile. Observed with 1.0.0 (versionCode 65), Pixel 9 Pro, Android 17 (API 37):
+  - Play Services and Play Store **not installed in the user that runs the app** → the app
+    launches, connects to a self-hosted gateway and stays up past 30 s; no dialog; `logcat`
+    shows `PairipHooks: replaced pairip Application class with its parent`. Installed from
+    `adb` (no Play signing context) — the licence check does not block here.
+  - Play Services **installed but disabled** → reported to fail about 6 s after launch with
+    "Something went wrong — Check that Google Play is enabled" (upstream issue
+    `NousResearch/hermes-agent#178728`).
+  If you see that dialog, the working configuration is a user profile with no Play Services
+  at all (the app itself needs none), or use a UnifiedPush client instead. Play Billing
+  (in-app purchases) will not work either way.
 
 ## Requirements
 
